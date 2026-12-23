@@ -1,0 +1,44 @@
+# Runs the scraper on a schedule and saves data/jobs.json in the repo
+# (only makes a commit when the jobs actually changed).
+
+name: Update jobs
+
+on:
+  schedule:
+    # Every 5 minutes (GitHub's minimum). Times are UTC, and GitHub may run late when busy.
+    # Free and unlimited if the repo is PUBLIC. If the repo is PRIVATE, the free plan
+    # has 2,000 minutes/month: change this to "*/30 * * * *" so you don't run out.
+    - cron: "*/5 * * * *"
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # lets the workflow commit data/jobs.json
+
+concurrency:
+  group: update-jobs
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the repo
+        uses: actions/checkout@v4
+
+      - name: Run the scraper
+        run: python3 scraper/scrape_jobs.py
+
+      - name: Save jobs.json if it changed
+        run: |
+          if git diff --quiet -- data/jobs.json && git ls-files --error-unmatch data/jobs.json >/dev/null 2>&1; then
+            echo "No changes."
+            exit 0
+          fi
+          # commits in Ester's name, so the repo only has one contributor
+          git config user.name "kesfric"
+          git config user.email "216343583+kesfric@users.noreply.github.com"
+          git add data/jobs.json
+          git commit -m "Update jobs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git pull --rebase
+          git push

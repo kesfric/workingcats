@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>workingcats</title>
+
+  <!-- Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Gloria+Hallelujah&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+  <!-- Campo de telefone com bandeiras (biblioteca intl-tel-input) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.css">
+  <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js" defer></script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>ready to find your next paid opportunity on campus?</h1>
+  </header>
+
+  <main>
+    <form class="signup-form">
+      <!-- Dados de contato -->
+      <div class="field">
+        <label for="name">Name:</label>
+        <input id="name" name="name" type="text" placeholder="Enter your name" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Email:</label>
+        <input id="email" name="email" type="email" placeholder="What is your e-mail?" required>
+      </div>
+
+      <div class="field">
+        <label for="whatsapp">WhatsApp:</label>
+        <input id="whatsapp" name="whatsapp" type="tel" required>
+      </div>
+
+      <!-- Escolas: o input fica dentro do label, então não precisa de id -->
+      <fieldset>
+        <legend>Which school(s) are you from?</legend>
+        <label><input type="checkbox" name="school" value="sesp"> School of Education and Social Policy</label>
+        <label><input type="checkbox" name="school" value="weinberg"> Weinberg College of Arts and Sciences</label>
+        <label><input type="checkbox" name="school" value="mccormick"> McCormick School of Engineering</label>
+        <label><input type="checkbox" name="school" value="medill"> Medill School of Journalism</label>
+        <label><input type="checkbox" name="school" value="communication"> School of Communication</label>
+        <label><input type="checkbox" name="school" value="bienen"> Bienen School of Music</label>
+        <label><input type="checkbox" name="school" value="sps"> School of Professional Studies</label>
+        <label><input type="checkbox" name="school" value="kellogg"> Kellogg School of Management</label>
+        <label><input type="checkbox" name="school" value="pritzker"> Pritzker School of Law</label>
+        <label><input type="checkbox" name="school" value="feinberg"> Feinberg School of Medicine</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Are you Work-Study eligible? (And interested in Work-Study opportunities?)</legend>
+        <label><input type="radio" name="work_study" value="yes" required> Yes</label>
+        <label><input type="radio" name="work_study" value="no"> No</label>
+      </fieldset>
+
+      <button type="submit">Submit!</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>contact me <a href="mailto:esterborgesfrickes@u.northwestern.edu">here</a></p>
+  </footer>
+</body>
+</html>

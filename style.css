@@ -1,0 +1,78 @@
+/* =========================================
+   Variáveis: cores e fontes do site
+   Mudou aqui, muda no site inteiro
+   ========================================= */
+:root {
+  --color-background: #FFFFFF;
+  --color-form-background: #D9D9D9;
+  --color-text: #000000;
+
+  --font-body: "Google Sans", sans-serif;
+  --font-heading: "Roboto", sans-serif;
+}
+
+/* =========================================
+   Página
+   ========================================= */
+body {
+  max-width: 1200px; /* largura máxima do site */
+  margin: 60px auto; /* centraliza a página na tela */
+  padding: 0 20px; /* margem mínima nas laterais no celular */
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: 2.5em;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* =========================================
+   Formulário de cadastro
+   ========================================= */
+.signup-form {
+  display: grid;
+  gap: 24px; /* espaço entre cada parte do formulário */
+  align-content: center; /* centraliza o conteúdo na vertical */
+  max-width: 720px;
+  aspect-ratio: 1 / 1; /* quadrado; cresce se o conteúdo não couber */
+  margin: 0 auto; /* centraliza a caixa na página */
+  padding: 32px;
+  box-sizing: border-box; /* o padding não aumenta a caixa */
+  background-color: var(--color-form-background);
+}
+
+/* Uma pergunta: label e campo na mesma linha */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Grupo de opções: uma opção por linha, sem precisar de <br> */
+fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px; /* espaço interno da caixa */
+  border: none; /* tira a borda que o navegador coloca */
+}
+
+/* Todas as perguntas com a mesma cara */
+.field label,
+legend {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.signup-form button {
+  justify-self: start; /* o botão não estica na largura toda */
+}
