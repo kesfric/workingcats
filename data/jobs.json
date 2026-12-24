@@ -1,6 +1,6 @@
 {
   "source": "https://app.powerbi.com/view?r=eyJrIjoiMmUwNDhmNjEtMGRhMS00OTlhLWE1NjQtM2VkZjFlYTg3MzNhIiwidCI6IjdkNzZkMzYxLTgyNzctNDcwOC1hNDc3LTY0ZTgzNjZjZDFiYyIsImMiOjN9&pageName=ReportSection",
-  "updated_at": "2026-12-23T23:59:24+00:00",
+  "updated_at": "2026-12-24T00:15:09+00:00",
   "count": 25,
   "fws_required_count": 17,
   "open_to_all_count": 8,
@@ -53,6 +53,18 @@
       "name": "exam proctoring",
       "count": 1
     }
+  ],
+  "all_categories": [
+    "Academic Support",
+    "Administrative & Office Work",
+    "Communications and Multi-media Production",
+    "Laboratory Work",
+    "Marketing, Communications, Graphic Design, Outreach and Event Support",
+    "Program Support and Administration",
+    "Research",
+    "Technical",
+    "Tutorial",
+    "Youth Development and Education"
   ],
   "jobs": [
     {
