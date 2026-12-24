@@ -1,15 +1,19 @@
-# Runs the scraper on a schedule and saves data/jobs.json in the repo
-# (only makes a commit when the jobs actually changed).
+# Every 5 minutes: read the official job board, save data/jobs.json (only commits
+# when the jobs changed), then send the emails (new signups + job alerts).
 
 name: Update jobs
 
 on:
   schedule:
     # Every 5 minutes (GitHub's minimum). Times are UTC, and GitHub may run late when busy.
-    # Free and unlimited if the repo is PUBLIC. If the repo is PRIVATE, the free plan
-    # has 2,000 minutes/month: change this to "*/30 * * * *" so you don't run out.
+    # Free and unlimited because the repo is public.
     - cron: "*/5 * * * *"
-  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+    inputs:
+      test_email:
+        description: "Send a sample alert to this subscriber's email (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: write # lets the workflow commit data/jobs.json
@@ -42,3 +46,13 @@ jobs:
           git commit -m "Update jobs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git pull --rebase
           git push
+
+      - name: Send emails
+        env:
+          SUPABASE_URL: https://wnknzrvmpythvdayrdmq.supabase.co
+          SITE_URL: https://kesfric.github.io/workingcats
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+        run: python3 scraper/send_alerts.py

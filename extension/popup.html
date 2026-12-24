@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>workingcats</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/index.css">
+<style>
+  :root { --ink: #0e2a47; --muted: #58708a; --blue: #2f80ed; --blue-dark: #1b5fbf; --blue-soft: #eaf4ff; --line: #dcecfd; --green: #1f8a5b; }
+  * { box-sizing: border-box; }
+  body { width: 340px; margin: 0; font-family: "Nunito Variable", ui-rounded, system-ui, -apple-system, sans-serif; color: var(--ink);
+         background: linear-gradient(180deg, #d6ecff 0%, #f7fbff 70%); }
+  header { display: flex; align-items: center; gap: 8px; padding: 14px 16px 6px; font-weight: 800; font-size: 17px; }
+  header img { width: 26px; height: 26px; }
+  header span { color: var(--blue); }
+  main { padding: 6px 14px 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .card { background: #fff; border-radius: 18px; padding: 12px 14px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(47,128,237,.1); }
+  .card b { display: block; font-size: 15px; line-height: 1.3; }
+  .card small { display: block; color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button, .btn { font: inherit; font-weight: 800; font-size: 13px; border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer;
+                 background: var(--blue); color: #fff; text-decoration: none; display: inline-block; }
+  button.ghost { background: #fff; color: var(--blue-dark); box-shadow: 0 0 0 1.5px #bcdcfb inset; }
+  button.green { background: var(--green); }
+  button.link { background: none; color: var(--muted); padding: 4px; font-weight: 700; text-decoration: underline; }
+  input { width: 100%; font: inherit; font-size: 13px; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--line); margin: 0 0 8px; }
+  .label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-dark); margin: 12px 2px 6px; }
+  .done { color: var(--green); font-weight: 800; font-size: 14px; margin: 8px 2px; }
+  .error { color: #b42318; font-weight: 700; font-size: 13px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <header><img src="icons/icon48.png" alt=""><div>working<span>cats</span></div></header>
+  <main id="app"></main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

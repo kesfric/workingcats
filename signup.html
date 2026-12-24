@@ -3,195 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>workingcats · job alerts</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5/index.css">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js" defer></script>
+<link rel="stylesheet" href="assets/wc.css">
+<script src="assets/config.js"></script>
 <style>
-  :root {
-    --bg-top: #d9ecff;
-    --bg-bottom: #f7fbff;
-    --ink: #0e2a47;
-    --muted: #4a6582;
-    --line: #9cc7f2;
-    --blue: #1a63c7;
-    --blue-dark: #134e9e;
-    --blue-soft: #eaf4ff;
-    --blue-soft-2: #cfe5ff;
-    --white: #ffffff;
-    --error: #b42318;
-    --error-bg: #fdecea;
-    --radius: 10px;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    font-family: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--ink);
-    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 70%);
-    overflow: hidden;
-  }
+  body { overflow: hidden; height: 100vh; }
 
-  /* top bar */
-  .progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--blue-soft-2); z-index: 5; }
-  .progress span { display: block; height: 100%; width: 0; background: var(--blue); transition: width .4s ease; }
-  .brand { position: fixed; top: 20px; left: 24px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; z-index: 5; }
-  .brand span { color: var(--blue); }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: rgba(255,255,255,.7); z-index: 5; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 0 999px 999px 0; transition: width .45s ease; }
+  .top { position: fixed; top: 20px; left: 24px; z-index: 5; }
 
-  /* one question per screen */
-  .stage { position: relative; height: 100%; }
+  .stage { position: relative; height: 100%; z-index: 1; }
   .step {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; align-items: center;
-    padding: 88px 24px 110px;
-    overflow-y: auto;
-    opacity: 0; visibility: hidden; transform: translateY(48px);
-    transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1), visibility 0s linear .45s;
+    padding: 92px 22px 110px; overflow-y: auto;
+    opacity: 0; visibility: hidden; transform: translateY(46px);
+    transition: opacity .45s ease, transform .5s cubic-bezier(.2,.8,.2,1), visibility 0s linear .45s;
   }
-  .step.is-above { transform: translateY(-48px); }
+  .step.is-above { transform: translateY(-46px); }
   .step.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  .inner { width: 100%; max-width: 680px; margin-block: auto; }
+  .inner { width: 100%; max-width: 660px; margin-block: auto; }
 
-  .qnum { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-weight: 600; font-size: 15px; margin-bottom: 10px; }
-  .kicker { color: var(--blue); font-weight: 600; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; }
-  h1, h2 { margin: 0 0 10px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-  h1 { font-size: clamp(30px, 5vw, 46px); }
-  h2 { font-size: clamp(22px, 3.4vw, 30px); }
-  .help { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); line-height: 1.45; margin: 0 0 28px; }
+  .qnum { display: inline-flex; align-items: center; gap: 6px; background: var(--white); color: var(--blue-dark);
+          font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(47,128,237,.1); }
+  .kicker { display: inline-block; background: var(--white); color: var(--blue-dark); font-weight: 800; font-size: 14px;
+            padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(47,128,237,.1); }
+  h1, h2 { margin: 0 0 10px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  h1 { font-size: clamp(32px, 5.4vw, 50px); }
+  h2 { font-size: clamp(24px, 3.6vw, 32px); }
+  .help { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); line-height: 1.5; margin: 0 0 24px; }
 
   input.answer {
-    width: 100%; font: inherit; font-size: clamp(20px, 3vw, 28px);
-    color: var(--blue-dark); background: transparent;
-    border: 0; border-bottom: 2px solid var(--line);
-    padding: 6px 0 10px; outline: none; border-radius: 0;
-    transition: border-color .2s;
+    width: 100%; font: inherit; font-weight: 700; font-size: clamp(19px, 2.8vw, 24px); color: var(--ink);
+    background: var(--white); border: 2px solid var(--line-soft); border-radius: 18px;
+    padding: 14px 18px; outline: none; transition: border-color .2s, box-shadow .2s;
+    box-shadow: 0 4px 14px rgba(47,128,237,.08);
   }
-  input.answer::placeholder { color: #8db3d9; }
-  input.answer:focus { border-bottom-color: var(--blue); }
+  input.answer::placeholder { color: #9dbad6; font-weight: 600; }
+  input.answer:focus { border-color: var(--blue); box-shadow: 0 0 0 5px rgba(47,128,237,.15); }
+  .iti { width: 100%; }
+  .iti input.answer { padding-left: 96px; }
 
-  .actions { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
-  .btn {
-    font: inherit; font-weight: 600; font-size: 18px;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 20px; border: 0; border-radius: var(--radius);
-    background: var(--blue); color: var(--white); cursor: pointer;
-    box-shadow: 0 2px 0 rgba(14, 42, 71, .12);
-    transition: background .15s, transform .1s;
-  }
-  .btn:hover { background: var(--blue-dark); }
-  .btn:active { transform: translateY(1px); }
-  .btn[disabled] { opacity: .6; cursor: default; }
+  .actions { display: flex; align-items: center; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
   .hint { color: var(--muted); font-size: 14px; }
-  .hint b { font-weight: 600; }
-  .btn:focus-visible, .opt:focus-visible, .navbtn:focus-visible, a:focus-visible { outline: 3px solid #7db7f5; outline-offset: 2px; }
-
-  .error {
-    display: none; align-items: center; gap: 8px; width: fit-content;
-    margin-top: 14px; padding: 6px 12px; border-radius: 6px;
-    background: var(--error-bg); color: var(--error); font-size: 15px;
-  }
+  .hint b { font-weight: 800; }
+  .error { display: none; align-items: center; gap: 8px; width: fit-content; margin-top: 14px; padding: 7px 14px;
+           border-radius: 999px; background: var(--error-bg); color: var(--error); font-size: 15px; font-weight: 700; }
   .error.show { display: inline-flex; }
 
-  /* answer options */
-  .options { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+  .options { display: flex; flex-direction: column; gap: 10px; max-width: 540px; }
   .opt {
-    font: inherit; font-size: 18px; text-align: left; color: var(--blue-dark);
-    display: flex; align-items: center; gap: 12px; width: 100%;
-    padding: 10px 14px; cursor: pointer;
-    background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius);
-    transition: background .15s, border-color .15s;
+    font: inherit; font-weight: 700; font-size: 17px; text-align: left; color: var(--ink);
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; cursor: pointer;
+    background: var(--white); border: 2px solid var(--line-soft); border-radius: var(--radius-sm);
+    box-shadow: 0 3px 10px rgba(47,128,237,.07); transition: background .15s, border-color .15s, transform .1s;
   }
-  .opt:hover { background: var(--blue-soft); }
-  .opt .key {
-    flex: none; width: 26px; height: 26px; display: grid; place-items: center;
-    font-size: 13px; font-weight: 700; color: var(--blue);
-    background: var(--white); border: 1.5px solid var(--line); border-radius: 6px;
-  }
+  .opt:hover { border-color: var(--line); transform: translateY(-1px); }
+  .opt .key { flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+              color: var(--blue-dark); background: var(--blue-soft); border-radius: 50%; }
   .opt .label { flex: 1; }
-  .opt .check { flex: none; opacity: 0; color: var(--blue); }
-  .opt[aria-pressed="true"] { background: var(--blue-soft-2); border-color: var(--blue); }
-  .opt[aria-pressed="true"] .key { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .opt .check { flex: none; opacity: 0; color: var(--blue); font-weight: 900; }
+  .opt[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); }
+  .opt[aria-pressed="true"] .key { background: var(--blue); color: var(--white); }
   .opt[aria-pressed="true"] .check { opacity: 1; }
-  @media (min-width: 760px) {
-    .options.two-col { display: grid; grid-template-columns: 1fr 1fr; max-width: 680px; }
-  }
+  @media (min-width: 760px) { .options.two-col { display: grid; grid-template-columns: 1fr 1fr; max-width: 660px; } }
 
-  .callout {
-    display: flex; gap: 12px; max-width: 520px; margin: 0 0 22px;
-    padding: 12px 16px; font-size: 16px; line-height: 1.45;
-    background: var(--white); border: 1.5px solid var(--blue-soft-2); border-left: 4px solid var(--blue);
-    border-radius: var(--radius);
-  }
-  .followup { min-height: 24px; margin-top: 16px; font-size: 17px; color: var(--blue-dark); }
-  .thanks-link { color: var(--blue); font-weight: 600; font-size: 18px; }
+  .callout { display: flex; gap: 12px; max-width: 540px; margin: 0 0 20px; padding: 14px 18px; font-size: 16px; line-height: 1.5;
+             background: var(--white); border-radius: var(--radius-sm); box-shadow: 0 3px 12px rgba(47,128,237,.1); }
+  .followup { min-height: 24px; margin-top: 16px; font-size: 17px; font-weight: 700; color: var(--blue-dark); }
+  .foot { margin-top: 44px; font-size: 13px; color: var(--muted); }
 
-  /* bottom */
-  .nav { position: fixed; right: 24px; bottom: 24px; display: flex; gap: 2px; z-index: 5; }
-  .navbtn { width: 40px; height: 36px; border: 0; background: var(--blue); color: var(--white); cursor: pointer; display: grid; place-items: center; }
-  .navbtn:first-child { border-radius: 8px 0 0 8px; }
-  .navbtn:last-child { border-radius: 0 8px 8px 0; }
-  .navbtn:disabled { background: #9dbce3; cursor: default; }
-  .foot { margin-top: 48px; font-size: 13px; color: var(--muted); }
+  .nav { position: fixed; right: 22px; bottom: 22px; display: flex; gap: 8px; z-index: 5; }
+  .navbtn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--white); color: var(--blue-dark); cursor: pointer;
+            display: grid; place-items: center; box-shadow: 0 4px 12px rgba(47,128,237,.18); }
+  .navbtn:disabled { opacity: .45; cursor: default; }
 
   @media (hover: none) { .hint { display: none; } }
   @media (prefers-reduced-motion: reduce) { .step, .progress span { transition: none; } }
 </style>
 </head>
 <body>
+  <div class="clouds" aria-hidden="true">
+    <svg class="c1" viewBox="0 0 220 110"><path d="M40 100h140a36 36 0 0 0 4-72 50 50 0 0 0-94-10 38 38 0 0 0-52 30A28 28 0 0 0 40 100z"/></svg>
+    <svg class="c2" viewBox="0 0 220 110"><path d="M40 100h140a36 36 0 0 0 4-72 50 50 0 0 0-94-10 38 38 0 0 0-52 30A28 28 0 0 0 40 100z"/></svg>
+    <svg class="c3" viewBox="0 0 220 110"><path d="M40 100h140a36 36 0 0 0 4-72 50 50 0 0 0-94-10 38 38 0 0 0-52 30A28 28 0 0 0 40 100z"/></svg>
+  </div>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-  <div class="brand">working<span>cats</span></div>
+  <div class="top"><a class="brand" href="index.html"><img src="assets/icon.png" alt=""><span class="word">working<span>cats</span></span></a></div>
 
   <main class="stage" id="stage"></main>
 
   <div class="nav">
     <button class="navbtn" id="prev" type="button" aria-label="Previous question">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button class="navbtn" id="next" type="button" aria-label="Next question">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
 
 <script>
-/* ===================== settings you can change ===================== */
-
-// Where signups are sent (POST, JSON). Leave empty to test the form without saving anything.
-const SUBMIT_URL = "";
-
-// File made by the scraper (scraper/scrape_jobs.py)
-const JOBS_URL = "data/jobs.json";
-
-const BOARD_URL = "https://app.powerbi.com/view?r=eyJrIjoiMmUwNDhmNjEtMGRhMS00OTlhLWE1NjQtM2VkZjFlYTg3MzNhIiwidCI6IjdkNzZkMzYxLTgyNzctNDcwOC1hNDc3LTY0ZTgzNjZjZDFiYyIsImMiOjN9&pageName=ReportSection";
+/* ===================== the questions ===================== */
 
 const SCHOOLS = [
+  "School of Education and Social Policy",
   "Weinberg College of Arts and Sciences",
   "McCormick School of Engineering",
-  "School of Education and Social Policy",
   "Medill School of Journalism",
   "School of Communication",
   "Bienen School of Music",
+  "School of Professional Studies",
   "The Graduate School (TGS)",
   "Kellogg School of Management",
-  "Feinberg School of Medicine",
   "Pritzker School of Law",
-  "School of Professional Studies",
+  "Feinberg School of Medicine",
 ];
 
-// The "General Nature of Work" categories used on the job board
-const CATEGORIES = [
-  "Administrative & Office Work",
-  "Research",
-  "Laboratory Work",
-  "Technical",
-  "Youth Development and Education",
-  "Communications and Multi-media Production",
-  "Marketing, Communications, Graphic Design, Outreach and Event Support",
-  "Program Support and Administration",
-  "Something else",
-];
-const ANYTHING = "Anything: send me every new job";
-
-/* ===================== the questions ===================== */
-
-const FWS_OPTIONS = {
+const FWS = {
   yes: "Yes, I have Federal Work-Study",
   no: "No, I don't have it",
   unsure: "I'm not sure",
@@ -201,114 +135,112 @@ const steps = [
   { type: "welcome" },
   { id: "name", type: "text", q: "What's your name?", placeholder: "First and last name", autocomplete: "name", required: true },
   { id: "email", type: "email", q: a => `Nice to meet you, ${firstName(a.name)}! What's your email?`,
-    help: "Your Northwestern email works best.", placeholder: "name@u.northwestern.edu", autocomplete: "email", required: true },
-  { id: "phone", type: "tel", q: "What's your phone number?", help: "Optional: you can skip this one.",
-    placeholder: "(312) 555-0123", autocomplete: "tel", required: false },
-  { id: "school", type: "choice", q: "Which school are you in?", options: SCHOOLS, autoAdvance: true, required: true },
+    help: "Your Northwestern email works best. Your alerts go here.", placeholder: "name@u.northwestern.edu", autocomplete: "email", required: true },
+  { id: "phone", type: "tel", q: "What's your phone number?", help: "Optional: you can skip this one.", autocomplete: "tel", required: false },
+  { id: "schools", type: "multi", q: "Which school(s) are you in?", help: "Pick all that apply.", options: SCHOOLS, required: true },
   { id: "major", type: "text", q: "What's your major?", help: "More than one? List them all.", placeholder: "e.g. Computer Science", required: true },
   { id: "fws", type: "choice", q: "Do you have Federal Work-Study?",
     help: "FWS is part of some financial aid packages. You can check your aid award in CAESAR.",
-    callout: true, options: Object.values(FWS_OPTIONS), required: true,
+    callout: true, options: Object.values(FWS), required: true,
     followup: {
-      [FWS_OPTIONS.yes]: "Great! You can apply to every job on the board.",
-      [FWS_OPTIONS.no]: "No problem. We'll only send you jobs that are open to all students.",
-      [FWS_OPTIONS.unsure]: "We'll send you both kinds and tell you which ones need FWS.",
+      [FWS.yes]: "Great! You can apply to every job on the board.",
+      [FWS.no]: "No problem. We'll only send you jobs that are open to all students.",
+      [FWS.unsure]: "We'll send you both kinds and show which ones need FWS.",
     } },
   { id: "interests", type: "multi", q: "What kind of work sounds good to you?",
-    help: "Choose as many as you like. We'll email you when a job like this is posted.",
-    options: [...CATEGORIES, ANYTHING], required: true, last: true },
+    help: "Pick as many as you like. We'll email you when a job like this is posted.",
+    options: WC.interestOptions(null), required: true, last: true },
   { type: "thanks" },
 ];
 
 /* ===================== the engine ===================== */
 
-const answers = { name: "", email: "", phone: "", school: null, major: "", fws: null, interests: [] };
+const answers = { name: "", email: "", phone: "", schools: [], major: "", fws: null, interests: [] };
 const numbered = steps.filter(s => s.id);
-let current = 0;
-let stats = null; // numbers from jobs.json, if it loads
-let busy = false;
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let current = 0, stats = null, busy = false, phoneWidget = null;
 
 const stage = document.getElementById("stage");
 const bar = document.getElementById("bar");
 const prevBtn = document.getElementById("prev");
 const nextBtn = document.getElementById("next");
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function firstName(full) { return (full || "").trim().split(/\s+/)[0] || "there"; }
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k === "html") node.innerHTML = v;
-    else node.setAttribute(k, v);
+    if (k === "class") node.className = v; else if (k === "html") node.innerHTML = v; else node.setAttribute(k, v);
   }
   for (const c of children) if (c != null) node.append(c);
   return node;
 }
 const enterHint = () => el("span", { class: "hint", html: "press <b>Enter</b> ↵" });
 
-function buildStep(step, index) {
+function buildStep(step) {
   const section = el("section", { class: "step", "aria-hidden": "true" });
   const inner = el("div", { class: "inner" });
   section.append(inner);
 
   if (step.type === "welcome") {
     inner.append(
-      el("div", { class: "kicker" }, "Campus job alerts"),
-      el("h1", {}, "Get an email when a campus job that fits you opens up."),
-      el("p", { class: "help", id: "welcome-help" }, "Seven quick questions, about a minute."),
-      el("div", { class: "actions" }, el("button", { class: "btn", type: "button", "data-next": "" }, "Start"), enterHint()),
+      el("div", { class: "kicker" }, "☁️ Northwestern campus jobs"),
+      el("h1", {}, "Get a little email when a campus job that fits you opens up."),
+      el("p", { class: "help", id: "welcome-help" }, "Eight quick questions, about a minute."),
+      el("div", { class: "actions" }, el("button", { class: "btn", type: "button", "data-next": "" }, "Let's go"), enterHint()),
       el("p", { class: "foot" }, "Unofficial student project, not run by Northwestern. Job data comes from the NU Student Job Board.")
     );
     return section;
   }
-
   if (step.type === "thanks") {
     inner.append(
-      el("h1", { id: "thanks-title" }, "You're on the list!"),
+      el("div", { class: "kicker" }, "📬 Almost there"),
+      el("h1", { id: "thanks-title" }, "Check your inbox!"),
       el("p", { class: "help", id: "thanks-help" }, ""),
-      el("a", { class: "thanks-link", href: BOARD_URL, target: "_blank", rel: "noopener" }, "See the jobs open right now →")
+      el("p", { class: "help", style: "font-size:15px" }, "It can take a few minutes. Don't see it? Look in Promotions or Spam.")
     );
     return section;
   }
 
-  const number = numbered.indexOf(step) + 1;
   const titleId = `q-${step.id}`;
   inner.append(
-    el("div", { class: "qnum" }, `${number}`, el("span", { "aria-hidden": "true" }, "→")),
+    el("div", { class: "qnum" }, `${numbered.indexOf(step) + 1}`, el("span", { "aria-hidden": "true" }, "☁")),
     el("h2", { id: titleId }, "")
   );
   if (step.help) inner.append(el("p", { class: "help" }, step.help));
-
   if (step.callout) inner.append(el("div", { class: "callout", id: "fws-callout" }, ""));
 
   if (["text", "email", "tel"].includes(step.type)) {
-    const input = el("input", {
-      class: "answer", type: step.type, id: `in-${step.id}`, "aria-labelledby": titleId,
-      placeholder: step.placeholder || "", autocomplete: step.autocomplete || "off",
-    });
+    const input = el("input", { class: "answer", type: step.type, id: `in-${step.id}`, "aria-labelledby": titleId,
+                                placeholder: step.placeholder || "", autocomplete: step.autocomplete || "off" });
     input.addEventListener("input", () => { answers[step.id] = input.value; hideError(section); });
     inner.append(input);
   } else {
-    const list = el("div", { class: "options" + (step.options.length > 6 ? " two-col" : ""), role: "group", "aria-labelledby": titleId });
-    step.options.forEach((label, i) => {
-      const btn = el("button", { class: "opt", type: "button", "aria-pressed": "false", "data-value": label },
-        el("span", { class: "key", "aria-hidden": "true" }, LETTERS[i]),
-        el("span", { class: "label" }, label),
-        el("span", { class: "check", "aria-hidden": "true" }, "✓"));
-      btn.addEventListener("click", () => pick(step, label));
-      list.append(btn);
-    });
-    inner.append(list);
+    inner.append(el("div", { class: "options", role: "group", "aria-labelledby": titleId }));
     if (step.followup) inner.append(el("p", { class: "followup", "aria-live": "polite" }, ""));
   }
 
-  const okLabel = step.last ? "Submit" : "OK";
   inner.append(
     el("div", { class: "error", role: "alert" }),
-    el("div", { class: "actions" }, el("button", { class: "btn", type: "button", "data-next": "" }, okLabel, el("span", { "aria-hidden": "true" }, "✓")), enterHint())
+    el("div", { class: "actions" },
+       el("button", { class: "btn", type: "button", "data-next": "" }, step.last ? "Sign me up" : "OK", el("span", { "aria-hidden": "true" }, step.last ? "🐾" : "✓")),
+       enterHint())
   );
   return section;
+}
+
+function renderOptions(step) {
+  const section = stage.children[steps.indexOf(step)];
+  const list = section.querySelector(".options");
+  list.className = "options" + (step.options.length > 6 ? " two-col" : "");
+  list.replaceChildren(...step.options.map((label, i) => {
+    const on = step.type === "multi" ? answers[step.id].includes(label) : answers[step.id] === label;
+    const b = el("button", { class: "opt", type: "button", "aria-pressed": on ? "true" : "false", "data-value": label },
+      el("span", { class: "key", "aria-hidden": "true" }, LETTERS[i]),
+      el("span", { class: "label" }, label),
+      el("span", { class: "check", "aria-hidden": "true" }, "✓"));
+    b.addEventListener("click", () => pick(step, label));
+    return b;
+  }));
 }
 
 function pick(step, label) {
@@ -316,8 +248,8 @@ function pick(step, label) {
   if (step.type === "multi") {
     let chosen = answers[step.id];
     if (chosen.includes(label)) chosen = chosen.filter(v => v !== label);
-    else if (label === ANYTHING) chosen = [ANYTHING];
-    else chosen = chosen.filter(v => v !== ANYTHING).concat(label);
+    else if (label === WC.ANYTHING) chosen = [WC.ANYTHING];
+    else chosen = chosen.filter(v => v !== WC.ANYTHING).concat(label);
     answers[step.id] = chosen;
   } else {
     answers[step.id] = label;
@@ -326,12 +258,10 @@ function pick(step, label) {
     const v = b.dataset.value;
     const on = step.type === "multi" ? answers[step.id].includes(v) : answers[step.id] === v;
     b.setAttribute("aria-pressed", on ? "true" : "false");
+    if (v === label && section.contains(document.activeElement)) b.focus({ preventScroll: true });
   });
   hideError(section);
-  const picked = [...section.querySelectorAll(".opt")].find(b => b.dataset.value === label);
-  if (picked && section.contains(document.activeElement)) picked.focus({ preventScroll: true });
   if (step.followup) section.querySelector(".followup").textContent = step.followup[label] || "";
-  if (step.autoAdvance) setTimeout(() => { if (steps[current] === step) next(); }, 350);
 }
 
 function validate(step) {
@@ -342,7 +272,8 @@ function validate(step) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : "Hmm, that email doesn't look right.";
   }
   if (step.type === "tel") {
-    if (!v.trim()) return step.required ? "Please fill this in." : "";
+    if (!v.trim()) return "";
+    if (phoneWidget && phoneWidget.isValidNumber) return phoneWidget.isValidNumber() === false ? "That number doesn't look right." : "";
     const digits = v.replace(/\D/g, "");
     return digits.length >= 7 && digits.length <= 15 ? "" : "That number doesn't look right.";
   }
@@ -351,52 +282,42 @@ function validate(step) {
   return "";
 }
 
-function showError(section, msg) {
-  const box = section.querySelector(".error");
-  box.textContent = "⚠ " + msg;
-  box.classList.add("show");
-}
-function hideError(section) {
-  const box = section.querySelector(".error");
-  if (box) box.classList.remove("show");
-}
+function showError(section, msg) { const b = section.querySelector(".error"); b.textContent = "⚠ " + msg; b.classList.add("show"); }
+function hideError(section) { const b = section.querySelector(".error"); if (b) b.classList.remove("show"); }
 
-function refreshDynamicText() {
+function refreshText() {
   steps.forEach((step, i) => {
     if (!step.id) return;
-    const h = stage.children[i].querySelector("h2");
-    h.textContent = typeof step.q === "function" ? step.q(answers) : step.q;
+    stage.children[i].querySelector("h2").textContent = typeof step.q === "function" ? step.q(answers) : step.q;
   });
-  const callout = document.getElementById("fws-callout");
-  callout.textContent = stats
-    ? `💡 Most campus jobs are Federal Work-Study jobs: right now ${stats.fws_required_count} of the ${stats.count} jobs on the board require it.`
-    : "💡 Many campus jobs on the board require Federal Work-Study.";
+  document.getElementById("fws-callout").textContent = stats
+    ? `💡 Most campus jobs are Federal Work-Study jobs: right now ${stats.fws_required_count} of the ${stats.count} jobs on the board need it.`
+    : "💡 Many campus jobs on the board need Federal Work-Study.";
   if (stats) document.getElementById("welcome-help").textContent =
-    `Seven quick questions, about a minute. There are ${stats.count} jobs open on the board right now.`;
-  document.getElementById("thanks-title").textContent = `You're on the list, ${firstName(answers.name)}!`;
+    `Eight quick questions, about a minute. There are ${stats.count} jobs open on the board right now.`;
+  document.getElementById("thanks-title").textContent = `Check your inbox, ${firstName(answers.name)}!`;
   document.getElementById("thanks-help").textContent =
-    `We'll email ${answers.email.trim() || "you"} when a job that matches you is posted.`;
+    `We sent a link to ${answers.email.trim() || "your email"}. Open it to confirm and see the jobs that fit you.`;
 }
 
 function show(index) {
   current = index;
-  [...stage.children].forEach((section, i) => {
-    section.classList.toggle("is-active", i === index);
-    section.classList.toggle("is-above", i < index);
-    section.setAttribute("aria-hidden", i === index ? "false" : "true");
-    section.inert = i !== index;
+  [...stage.children].forEach((s, i) => {
+    s.classList.toggle("is-active", i === index);
+    s.classList.toggle("is-above", i < index);
+    s.setAttribute("aria-hidden", i === index ? "false" : "true");
+    s.inert = i !== index;
   });
-  refreshDynamicText();
+  refreshText();
   const done = steps.slice(0, index).filter(s => s.id).length;
   bar.style.width = `${(steps[index].type === "thanks" ? 1 : done / numbered.length) * 100}%`;
   prevBtn.disabled = index === 0 || steps[index].type === "thanks";
   nextBtn.disabled = steps[index].type === "thanks";
-
   const section = stage.children[index];
   setTimeout(() => {
-    const target = section.querySelector("input.answer") || section.querySelector(".opt[aria-pressed='true']")
-      || section.querySelector(".opt") || section.querySelector(".btn, .thanks-link");
-    if (target) target.focus({ preventScroll: true });
+    const t = section.querySelector("input.answer") || section.querySelector(".opt[aria-pressed='true']") ||
+              section.querySelector(".opt") || section.querySelector(".btn");
+    if (t) t.focus({ preventScroll: true });
   }, 60);
 }
 
@@ -408,72 +329,70 @@ async function next() {
     const msg = validate(step);
     if (msg) { showError(stage.children[current], msg); return; }
   }
-  if (step.last) {
-    const ok = await submit();
-    if (!ok) return;
-  }
+  if (step.last && !(await submit())) return;
   show(current + 1);
 }
-
 function prev() { if (current > 0 && steps[current].type !== "thanks") show(current - 1); }
 
 async function submit() {
-  const payload = {
-    name: answers.name.trim(),
-    email: answers.email.trim(),
-    phone: answers.phone.trim(),
-    school: answers.school,
-    major: answers.major.trim(),
-    fws: Object.keys(FWS_OPTIONS).find(k => FWS_OPTIONS[k] === answers.fws),
-    interests: answers.interests,
-    submitted_at: new Date().toISOString(),
-  };
-  if (!SUBMIT_URL) {
-    console.info("Test mode (SUBMIT_URL is empty). This is what would be sent:", payload);
-    return true;
-  }
   const section = stage.children[current];
   const button = section.querySelector("[data-next]");
+  const phone = phoneWidget && answers.phone.trim() && phoneWidget.getNumber ? phoneWidget.getNumber() : answers.phone.trim();
   busy = true; button.disabled = true;
   try {
-    const res = await fetch(SUBMIT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (!res.ok) throw new Error(res.status);
+    await WC.rpc("subscribe", {
+      p_name: answers.name.trim(), p_email: answers.email.trim(), p_phone: phone,
+      p_schools: answers.schools, p_major: answers.major.trim(),
+      p_fws: Object.keys(FWS).find(k => FWS[k] === answers.fws), p_interests: answers.interests,
+    });
     return true;
   } catch (err) {
-    showError(section, "Couldn't save your answers. Please try again.");
+    showError(section, "Couldn't sign you up just now. Please try again.");
+    console.error(err);
     return false;
   } finally {
     busy = false; button.disabled = false;
   }
 }
 
-/* keyboard: Enter = next, letters = pick an option */
 document.addEventListener("keydown", e => {
-  const step = steps[current];
-  const t = e.target;
+  const step = steps[current], t = e.target;
   if (e.key === "Enter" && !e.shiftKey) {
-    if (t.matches && t.matches(".btn, .navbtn, a")) return; // the button's own click handles it
-    e.preventDefault();
-    next();
-    return;
+    if (t.matches && t.matches(".btn, .navbtn, a, .iti__country-container *, .iti__dropdown-content *")) return;
+    e.preventDefault(); next(); return;
   }
   if ((step.type === "choice" || step.type === "multi") && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1) {
     const i = LETTERS.indexOf(e.key.toUpperCase());
     if (i >= 0 && i < step.options.length) { e.preventDefault(); pick(step, step.options[i]); }
   }
 });
-
 stage.addEventListener("click", e => { if (e.target.closest("[data-next]")) next(); });
 prevBtn.addEventListener("click", prev);
 nextBtn.addEventListener("click", next);
 
-steps.forEach((step, i) => stage.append(buildStep(step, i)));
+steps.forEach(step => stage.append(buildStep(step)));
+steps.filter(s => s.options).forEach(renderOptions);
 show(0);
 
-fetch(JOBS_URL)
-  .then(r => (r.ok ? r.json() : null))
-  .then(data => { if (data && data.count) { stats = data; refreshDynamicText(); } })
-  .catch(() => {});
+// phone field with country flags (same library as the home page)
+window.addEventListener("load", () => {
+  if (!window.intlTelInput) return;
+  phoneWidget = window.intlTelInput(document.getElementById("in-phone"), {
+    initialCountry: "us",
+    separateDialCode: true,
+    loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/utils.js"),
+  });
+});
+
+// numbers + any new categories from the scraper
+WC.loadJobs().then(data => {
+  if (!data) return;
+  stats = data;
+  const interests = steps.find(s => s.id === "interests");
+  interests.options = WC.interestOptions(data);
+  renderOptions(interests);
+  refreshText();
+});
 </script>
 </body>
 </html>

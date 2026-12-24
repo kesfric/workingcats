@@ -22,6 +22,9 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from categories import BASE_CATEGORIES, is_standard_category  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Where the data comes from
 # ---------------------------------------------------------------------------
@@ -250,7 +253,7 @@ def main():
     new_ids = [job["id"] for job in jobs if job["id"] not in first_seen]
     closed_ids = [job_id for job_id in first_seen if job_id not in {job["id"] for job in jobs}]
 
-    if jobs == old_jobs:
+    if jobs == old_jobs and "all_categories" in previous:
         print(f"No changes ({len(jobs)} jobs).")
         return
 
@@ -258,6 +261,9 @@ def main():
     for job in jobs:
         if job["category"]:
             categories[job["category"]] = categories.get(job["category"], 0) + 1
+    # Every real category ever seen, so the signup form's list grows by itself
+    all_categories = set(previous.get("all_categories", [])) | set(BASE_CATEGORIES)
+    all_categories |= {name for name in categories if is_standard_category(name)}
 
     output = {
         "source": BOARD_URL,
@@ -269,6 +275,7 @@ def main():
             {"name": name, "count": count}
             for name, count in sorted(categories.items(), key=lambda item: (-item[1], item[0]))
         ],
+        "all_categories": sorted(all_categories),
         "jobs": jobs,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
